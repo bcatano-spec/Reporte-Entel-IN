@@ -2796,8 +2796,8 @@ function mesEnCurso(registros, campoFecha){
 
   // ---------- Asesores evaluados vs. dotación (como en Claro) ----------
   // "X de Y asesores activos evaluados": Y = ejecutivos de la dotación de Operaciones (Reporte EPA\DOTACION_*.xlsx)
-  // ya filtrada por el script (solo ejecutivos activos de las habilidades IN), que ingresaron antes del fin del
-  // periodo; X = cuántos de ellos tienen evaluación en el filtro.
+  // ya filtrada por el script (solo ejecutivos activos de las habilidades IN), toda, aunque aún estén en OJT o
+  // ingresen a la plataforma después; X = cuántos de ellos tienen evaluación en el filtro.
   const DOT_EJEC = (__payload.DOTACION && __payload.DOTACION.filas) || [];
   const DOT_ARCHIVO = (__payload.DOTACION && __payload.DOTACION.archivo) || '';
   const normAse = s => String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/\s+/g,' ').trim();
@@ -2851,8 +2851,7 @@ function mesEnCurso(registros, campoFecha){
     // Y = solo la dotación (ejecutivos activos de las plataformas IN); X = cuántos de ellos ya tienen evaluación.
     // Los evaluados que no están en la dotación (cesados, otras plataformas) no cuentan.
     const dotPer = DOT_EJEC.filter(p=> habEn(p.h, plats)
-      && (!jefes.size || jefes.has(normAse(p.j))) && (!nombres.size || nombres.has(normAse(p.n)))
-      && (!p.i || p.i <= fin))
+      && (!jefes.size || jefes.has(normAse(p.j))) && (!nombres.size || nombres.has(normAse(p.n))))
       .map(p=> Object.assign({}, p, {t: tramoDotacion(p, fin)}));
     const enDot = new Set(dotPer.map(p=> normAse(p.n)));
     [...evaluados].forEach(n=> { if(!enDot.has(n)) evaluados.delete(n); });
